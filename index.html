@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feliz Navidad, desastre</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--carbon:#0c090a;--sangre:#7a0610;--rojo:#e11d2e;--hueso:#f6ece6;--oro:#d8b368;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito Sans',system-ui,sans-serif;color:var(--hueso);min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(circle at 12% 80%,#7a061066 0 7%,transparent 22%),radial-gradient(circle at 90% 30%,#7a061055 0 4%,transparent 18%),radial-gradient(ellipse at 50% 120%,#4a0309,transparent 65%),var(--carbon)}
+canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#goteo{position:fixed;top:0;left:0;width:100%;height:55px;z-index:1;pointer-events:none;fill:var(--sangre)}
+h1,h2{font-family:'Creepster',Impact,fantasy;font-weight:400;letter-spacing:.03em;line-height:1.05;
+ background:linear-gradient(#fff 10%,#ff6b6b 45%,#b00a19);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #300)}
+h1{font-size:clamp(3rem,13vw,7rem)}h2{font-size:clamp(2.1rem,8vw,3.6rem)}
+.vista{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:70px 18px 110px;gap:18px;transition:opacity .7s,transform .7s}
+#intro{justify-content:center}
+.vista.fuera{opacity:0;transform:scale(1.06)}
+[hidden]{display:none!important}
+p{max-width:34rem;line-height:1.6;font-size:1.1rem}
+button,label.btn{font:900 1rem 'Nunito Sans',sans-serif;color:var(--hueso);background:#1c1012;border:1px solid var(--oro);border-radius:6px;padding:12px 18px;min-height:46px;cursor:pointer}
+button:focus-visible,label:focus-within{outline:3px solid var(--oro);outline-offset:3px}
+#entrar{font:400 1.8rem 'Creepster',fantasy;letter-spacing:.06em;padding:16px 34px;background:linear-gradient(#e11d2e,#6d040c);box-shadow:0 6px 0 #300205,0 0 35px #e11d2e88}
+#entrar:active{transform:translateY(5px);box-shadow:0 1px 0 #300205}
+#arbol{position:relative;width:min(100%,520px);aspect-ratio:4/5;margin-top:8px}
+#arbol>svg{width:100%;height:100%;overflow:visible}
+.luz{animation:par 1.6s infinite alternate}@keyframes par{to{opacity:.15}}
+.adorno{position:absolute;width:15%;aspect-ratio:1;min-height:0;padding:0;border:0;background:none;transform:translate(-50%,-50%);transition:transform .2s;filter:drop-shadow(0 4px 6px #000)}
+.adorno:hover,.adorno:focus-visible{transform:translate(-50%,-50%) scale(1.18) rotate(6deg)}
+.adorno svg{width:100%;height:100%}
+.bola{display:block;width:80%;height:80%;margin:10%;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 4%,#ff5964 14%,#a10715 50%,#2b0004);border-top:5px solid var(--oro)}
+.marco{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:3px solid var(--oro);border-radius:8px;background:#2a0b0f center/cover;font-size:1.5rem;box-shadow:inset 0 0 12px #000}
+.fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+#play{position:absolute;left:50%;top:86%;transform:translateX(-50%);width:14%;min-width:48px;height:11%;min-height:44px;padding:0;background:#2b1410;border:2px solid var(--oro);color:var(--hueso)}
+dialog{margin:auto;width:min(92vw,440px);max-height:88vh;border:0;background:none;color:#210c0d;overflow:auto}
+dialog::backdrop{background:#000c}
+dialog[open]{animation:abre .35s}@keyframes abre{from{opacity:0;transform:translateY(30px) rotate(-3deg)}}
+.carta{background:radial-gradient(circle at 100% 0,#a1071599 0 12%,transparent 28%),radial-gradient(circle at 4% 96%,#a1071577 0 6%,transparent 20%),#f3e7da;padding:34px 24px;text-align:center;
+ clip-path:polygon(0 2%,8% 0,17% 2%,29% 0,42% 2%,55% 0,68% 2%,81% 0,92% 2%,100% 0,98% 30%,100% 55%,98% 80%,100% 98%,88% 100%,76% 98%,61% 100%,48% 98%,33% 100%,20% 98%,9% 100%,0 98%,2% 70%,0 45%,2% 20%)}
+.carta h3{font:400 2rem 'Creepster',fantasy;color:#8b0612;margin-bottom:12px}
+.carta img{width:100%;max-height:40vh;object-fit:contain;background:#210c0d;margin-bottom:14px}
+.carta p{margin-bottom:18px}
+.carta button{background:#7a0610;margin:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="chispas"></canvas>
+<svg id="goteo" viewBox="0 0 400 55" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V9C385 9 386 30 379 30S374 8 355 9 340 16 325 10 314 48 306 48 301 12 280 10 250 18 232 9 222 26 215 26 209 8 185 9 150 14 138 10 128 40 121 40 116 9 95 9 70 17 58 10 50 32 43 32 37 8 0 11Z"/></svg>
+
+<!-- PORTADA: edita aquí el saludo -->
+<section id="intro" class="vista">
+  <h1>Feliz Navidad,<br>pedazo de desastre</h1>
+  <p>Otro año y nadie te ha devuelto a la fábrica. Te armé un árbol porque regalarte algo caro ni loco.</p>
+  <button id="entrar">Entrar al desastre</button>
+</section>
+
+<section id="principal" class="vista fuera" hidden>
+  <h2>El árbol de tus pecados</h2>
+  <p>Toca cada adorno. Todos tienen algo que decirte.</p>
+  <div id="arbol"></div>
+</section>
+
+<dialog id="modal"><div class="carta">
+  <h3 id="mTitulo"></h3>
+  <img id="mFoto" alt="Foto de nuestra amistad">
+  <p id="mTexto"></p>
+  <button id="otra">Otra foto</button><button id="cerrar">Cerrar carta</button>
+</div></dialog>
+
+<script>
+/* ========== EDITA AQUÍ ==========
+   Sube a GitHub, en la misma carpeta que index.html:
+   cancion.mp3, foto1.jpg, foto2.jpg y foto3.jpg
+   (nombres exactos, en minúsculas). */
+const AUDIO_SRC = "cancion.mp3";
+const FRIENDSHIP_PHOTOS = ["foto1.jpg", "foto2.jpg", "foto3.jpg"];
+
+/* NOTAS: [tipo de adorno, título, mensaje]
+   tipos: estrella, bola, foto, cuchilla, baston, muerdago */
+const NOTES = [
+ ["estrella","La estrella del show","Felicidades, sigues siendo el centro de atención. Igual que un incendio en un basurero."],
+ ["bola","Diagnóstico","Revisé tu caso a fondo. No es mala suerte, es que eres bruta con dedicación."],
+ ["foto","Prueba del delito","Mira esa cara. Y pensar que la subiste creyendo que salías bien."],
+ ["cuchilla","Tus chistes","Cortan menos que cuchillo de plástico. Deja de explicarlos, ya daba pena la primera vez."],
+ ["baston","Consejería gratis","Me pides consejo, te lo doy y haces exactamente lo contrario. La próxima te cobro, animal."],
+ ["muerdago","Aviso","Si me ves bajo el muérdago, corre. Yo ya estoy corriendo."],
+ ["foto","Archivo criminal","Esta foto es mi seguro de vida. Me fallas una vez y la ve todo el mundo."],
+ ["bola","Tu regalo","No te compré nada. Ya bastante gasto es aguantarte todo el año."],
+ ["foto","Se busca","Peligrosa: habla sin parar, llega tarde y jura que ya está saliendo."],
+ ["muerdago","Puntualidad","Tu \"estoy a cinco minutos\" es la mentira más grande desde Papá Noel."],
+ ["bola","Cierre","Feliz Navidad, estorbo. Te quiero, pero si lo repites lo niego ante un juez."]
+];
+/* ================================ */
+
+const $ = id => document.getElementById(id);
+// posiciones [x%, y%] en el mismo orden que NOTES
+const POS = [[50,7],[50,23],[37,37],[63,39],[50,51],[28,58],[71,58],[45,67],[25,79],[63,79],[82,83]];
+const ICONOS = {
+ estrella:'<svg viewBox="0 0 40 40"><path d="M20 1l5 13h14L28 23l5 15-13-9-13 9 5-15L1 14h14z" fill="#d8b368"/><path d="M21 4l-4 13 7 4-6 14" stroke="#500" stroke-width="2" fill="none"/></svg>',
+ bola:'<span class="bola"></span>',
+ cuchilla:'<svg viewBox="0 0 40 40"><path d="M8 30L30 3q9 12-12 31z" fill="#dfe3e8" stroke="#666"/><path d="M5 34l7-9 7 6-7 8z" fill="#222" stroke="#d8b368"/><path d="M30 3q3 8-2 13l-1-5-3 4q1-6 6-12" fill="#a10715"/></svg>',
+ baston:'<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M14 37V13a8 8 0 0116 0v4" stroke="#f6ece6" stroke-width="7"/><path d="M14 37V13a8 8 0 0116 0v4" stroke="#c00d1d" stroke-width="7" stroke-dasharray="4 7"/></svg>',
+ muerdago:'<svg viewBox="0 0 40 40"><path d="M20 14Q2 10 3 27q13 3 17-13q4 16 17 13q1-17-17-13z" fill="#1f4a32" stroke="#d8b368"/><g fill="#e11d2e"><circle cx="16" cy="12" r="5"/><circle cx="24" cy="12" r="5"/><circle cx="20" cy="18" r="5"/></g></svg>'
+};
+
+// Árbol
+let luces = "";
+[[140,135],[215,115],[250,165],[120,230],[195,200],[285,255],[150,300],[240,310],[90,370],[180,385],[300,375],[340,420],[60,420],[220,420]]
+ .forEach(([x,y],i)=>luces+=`<circle class="luz" cx="${x}" cy="${y}" r="5" fill="#ff2638" style="animation-delay:-${i*.37}s;filter:drop-shadow(0 0 6px #f00)"/>`);
+$("arbol").innerHTML = `<svg viewBox="0 0 400 500" aria-hidden="true"><path d="M175 430h50v55h-50z" fill="#2b1410"/><g fill="#10231b" stroke="#8b0612" stroke-width="3" stroke-linejoin="round"><path d="M200 200L370 430Q285 405 200 440Q115 405 30 430Z"/><path d="M200 110L330 300Q265 280 200 310Q135 280 70 300Z"/><path d="M200 40L282 185Q240 165 200 190Q160 165 118 185Z"/></g>${luces}</svg>`;
+
+let fotos = [], nFoto = 0, actual = 0;
+const marcos = [];
+const tallo=document.createElement("button");
+tallo.id="play";tallo.textContent="❚❚";tallo.setAttribute("aria-label","Pausar o reanudar la música");
+$("arbol").appendChild(tallo);
+NOTES.forEach(([tipo,titulo],i)=>{
+ const b = document.createElement("button"), [x,y] = POS[i % POS.length];
+ b.className = "adorno"; b.style.cssText = `left:${x}%;top:${y}%`;
+ b.setAttribute("aria-label", titulo);
+ b.innerHTML = tipo==="foto" ? '<span class="marco">📷</span>' : ICONOS[tipo];
+ if(tipo==="foto") marcos.push({el:b.firstChild,i});
+ b.onclick = ()=>abrir(i);
+ $("arbol").appendChild(b);
+});
+function pintar(){marcos.forEach((m,k)=>{if(fotos.length){m.el.style.backgroundImage=`url("${fotos[k%fotos.length]}")`;m.el.textContent=""}})}
+Promise.all(FRIENDSHIP_PHOTOS.map(src=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(src);im.onerror=()=>ok(null);im.src=src})))
+ .then(r=>{fotos=r.filter(Boolean);pintar()});
+
+function mostrarFoto(){$("mFoto").src = fotos[nFoto % fotos.length]}
+function abrir(i){
+ actual=i; const [tipo,t,msg]=NOTES[i], esFoto=tipo==="foto";
+ $("mTitulo").textContent=t; $("mTexto").textContent=msg;
+ $("mFoto").hidden = !(esFoto && fotos.length);
+ $("otra").hidden = !(esFoto && fotos.length>1);
+ if(esFoto && fotos.length){nFoto=marcos.findIndex(m=>m.i===i);mostrarFoto()}
+ $("modal").showModal();
+}
+$("otra").onclick=()=>{nFoto++;mostrarFoto()};
+$("cerrar").onclick=()=>$("modal").close();
+$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").close()};
+
+// Audio: mp3 si existe; si no, villancico sintetizado (Jingle Bells)
+const audio = new Audio(AUDIO_SRC); audio.loop=true; audio.volume=.5;
+let ctx, gain, timer, paso=0, sonando=false, pedido=0;
+const E=329.6,G=392,C=261.6,D=293.7,F=349.2;
+const MELODIA=[E,E,E,0,E,E,E,0,E,G,C,D,E,0,0,0,F,F,F,F,F,E,E,E,E,D,D,E,D,0,G,0];
+function nota(){
+ const f=MELODIA[paso++%MELODIA.length]; if(!f)return;
+ [[f,"triangle",.5],[f/2.02,"sawtooth",.12]].forEach(([hz,tipo,v])=>{
+  const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+  o.type=tipo;o.frequency.value=hz;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);
+  o.connect(g).connect(gain);o.start(t);o.stop(t+.32);
+ });
+}
+async function tocar(){
+ const yo=++pedido; sonando=true; $("play").textContent="❚❚";
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(AC&&!ctx){ctx=new AC();gain=ctx.createGain();gain.gain.value=.25;gain.connect(ctx.destination)}
+ if(ctx)ctx.resume();
+ clearInterval(timer);
+ try{await audio.play()}
+ catch{ if(yo!==pedido||!ctx)return; timer=setInterval(nota,230)}
+}
+function pausar(){pedido++;sonando=false;$("play").textContent="▶";audio.pause();clearInterval(timer)}
+$("play").onclick=()=>sonando?pausar():tocar();
+
+$("entrar").onclick=()=>{
+ tocar(); $("intro").classList.add("fuera");
+ setTimeout(()=>{$("intro").hidden=true;$("principal").hidden=false;scrollTo(0,0);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$("principal").classList.remove("fuera")))},650);
+};
+
+// Gotas y chispas de fondo
+const cv=$("chispas"),c=cv.getContext("2d");
+const medir=()=>{cv.width=innerWidth;cv.height=innerHeight};medir();onresize=medir;
+const P=Array.from({length:55},(_,i)=>({x:Math.random(),y:Math.random(),v:.0004+Math.random()*.0012,r:1+Math.random()*2,g:i%3}));
+const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+(function anima(){
+ c.clearRect(0,0,cv.width,cv.height);
+ P.forEach(p=>{p.y=(p.y+(p.g?p.v:-p.v)+1)%1;c.fillStyle=p.g?"#b50b1a99":"#ffc76688";
+  c.beginPath();c.ellipse(p.x*cv.width,p.y*cv.height,p.r,p.g?p.r*2.5:p.r,0,0,7);c.fill()});
+ if(!quieto)requestAnimationFrame(anima);
+})();
+</script>
+</body>
+</html>
